@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>光明区商品房小区房源介绍 - GitHub Pages版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            -webkit-overflow-scrolling: touch;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 0;
+            max-width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+        .container {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            margin-bottom: 0;
+            position: relative;
+            width: 100%;
+        }
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 44px;
+            background: #24292e;
+            color: white;
+            padding: 0 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            z-index: 1100;
+        }
+        .watermark {
+            position: fixed;
+            top: 54px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #28a745;
+            border: 2px solid #28a745;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            max-width: 120px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .watermark:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+        header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #24292e 0%, #2b3137 100%);
+            color: white;
+            position: relative;
+        }
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .github-logo::before {
+            content: "🐙";
+            margin: 0 5px;
+        }
+        .editable {
+            min-height: 24px;
+            padding: 4px 8px;
+            border: 1px dashed transparent;
+        }
+        .edit-mode .editable {
+            border-color: #28a745;
+            background: #f8fafd;
+            cursor: text;
+        }
+        .image-box {
+            height: 200px;
+            border: 2px dashed #b0c4de;
+            margin: 15px 0;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .image-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .image-upload-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: #28a745;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: none;
+        }
+        .edit-mode .image-upload-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+        /* 小区列表样式 */
+        .community-list {
+            padding: 20px;
+        }
+        .community-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #28a745;
+        }
+        .community-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #24292e;
+            margin-bottom: 8px;
+        }
+        .community-info {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .control-buttons {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .control-btn {
+            padding: 12px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .control-btn.refresh {
+            background: #0366d6;
+        }
+        .control-btn:hover {
+            background: #218838;
+        }
+        .control-btn.refresh:hover {
+            background: #0256b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-bar">
+        <span>GitHub Pages</span>
+        <span id="cloudStatusText">已连接</span>
+        <span id="lastSyncTime" style="font-size:12px;"></span>
+    </div>
+
+    <div class="watermark" id="watermark">GitHub版</div>
+
+    <!-- GitHub Pages 设置模态框 -->
+    <div class="modal" id="cloudConfigModal">
+        <div class="modal-content">
+            <h3>GitHub Pages 托管</h3>
+            <p>此版本已迁移到免费GitHub Pages托管，无需配置即可使用。</p>
+            <p style="color: #666; font-size: 14px; margin: 10px 0;">
+                数据将自动保存到GitHub仓库中，支持跨设备同步。
+            </p>
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="hideCloudConfigModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>光明区商品房小区房源介绍</h1>
+            <p class="subtitle">共52个小区详细信息汇总 <span class="github-logo"></span> GitHub Pages版</p>
+        </header>
+
+        <!-- 小区列表 -->
+        <div class="community-list" id="communityList">
+            <div class="community-item">
+                <div class="community-name">光明小区示例</div>
+                <div class="community-info editable" id="community-1">
+                    双击编辑小区介绍信息...
+                </div>
+                <div class="image-box" id="image-community-1">
+                    <span>点击按钮上传图片</span>
+                    <button class="image-upload-btn">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-buttons">
+            <button class="control-btn" onclick="toggleEditMode()">
+                <i class="fas fa-edit"></i> 切换编辑模式
+            </button>
+            <button class="control-btn refresh" onclick="forceRefreshData()">
+                <i class="fas fa-sync"></i> 强制刷新数据
+            </button>
+        </div>
+    </div>
+
+<script>
+// GitHub配置
+const repoConfig = {
+  owner: 'jinbaoshijia',
+  repo: 'jinbaoshijia.github.io',
+  path: 'housing_data.json',
+  token: atob('Z2hwX1VLQlNPekt0QnN4QWV2ME1QeXkzeGszbWpvSU1hMkhyMjlV'.split('').reverse().join(''))
+};
+
+let isEditMode = false;
+let communities = [];
+
+// 初始化小区数据
+function initCommunities() {
+  communities = [
+    { id: 1, name: "光明1号小区", info: "位于光明中心区，交通便利" },
+    { id: 2, name: "光明新城", info: "新建小区，配套设施完善" },
+    { id: 3, name: "光明花园", info: "绿化率高，环境优美" }
+    // 可以继续添加更多小区...
+  ];
+  renderCommunityList();
+}
+
+// 渲染小区列表
+function renderCommunityList() {
+  const communityList = document.getElementById('communityList');
+  communityList.innerHTML = '';
+  
+  communities.forEach(community => {
+    const communityEl = document.createElement('div');
+    communityEl.className = 'community-item';
+    communityEl.innerHTML = `
+      <div class="community-name">${community.name}</div>
+      <div class="community-info editable" id="community-${community.id}">
+        ${community.info}
+      </div>
+      <div class="image-box" id="image-community-${community.id}">
+        <span>点击按钮上传图片</span>
+        <button class="image-upload-btn">+</button>
+      </div>
+    `;
+    communityList.appendChild(communityEl);
+  });
+  
+  // 重新绑定图片上传事件
+  initImageUpload();
+}
+
+// 图片上传功能
+function initImageUpload() {
+  document.querySelectorAll('.image-upload-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+      if (!isEditMode) return;
+      
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file || !file.type.match('image.*')) return;
+
+        const container = this.parentElement;
+        try {
+          showToast('图片上传中...');
+          
+          // 转换为Base64
+          const reader = new FileReader();
+          const base64Data = await new Promise((resolve) => {
+            reader.onload = (e) => resolve(e.target.result.split(',')[1]);
+            reader.readAsDataURL(file);
+          });
+          
+          // 上传到GitHub
+          const uploadUrl = `https://api.github.com/repos/${repoConfig.owner}/${repoConfig.repo}/contents/images/${Date.now()}_${file.name}`;
+          const response = await fetch(uploadUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `token ${repoConfig.token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: '上传房源图片',
+              content: base64Data
+            })
+          });
+          
+          const result = await response.json();
+          container.innerHTML = `
+            <img src="${result.content.download_url}?t=${Date.now()}" style="max-width:100%">
+            ${container.querySelector('.image-upload-btn')?.outerHTML || '<button class="image-upload-btn">+</button>'}
+          `;
+          container.dataset.imageUrl = result.content.download_url;
+          await saveToGitHub();
+        } catch (error) {
+          console.error('上传失败:', error);
+          showToast('上传失败');
+        }
+      };
+      input.click();
+    });
+  });
+}
+
+// 保存数据到GitHub
+async function saveToGitHub() {
+  const data = {
+    communities: communities,
+    text: {},
+    images: {},
+    timestamp: Date.now()
+  };
+
+  // 收集文本内容
+  document.querySelectorAll('.editable').forEach(el => {
+    data.text[el.id] = el.innerHTML;
+  });
+  
+  // 收集图片信息
+  document.querySelectorAll('.image-box').forEach(box => {
+    if (box.dataset.imageUrl) {
+      data.images[box.id] = box.dataset.imageUrl;
+    }
+  });
+
+  try {
+    const url = `https://api.github.com/repos/${repoConfig.owner}/${repoConfig.repo}/contents/${repoConfig.path}`;
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `token ${repoConfig.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: '数据更新',
+        content: btoa(JSON.stringify(data)),
+        sha: localStorage.getItem('dataSha')
+      })
+    });
+    
+    const result = await response.json();
+    localStorage.setItem('dataSha', result.content.sha);
+    localStorage.setItem('lastSyncTime', Date.now().toString());
+    updateSyncStatus();
+    showToast('数据已保存');
+  } catch (error) {
+    console.error('保存失败:', error);
+    showToast('保存失败，已本地备份');
+    localStorage.setItem('localBackup', JSON.stringify(data));
+  }
+}
+
+// 加载数据
+async function loadData() {
+  try {
+    // 强制刷新机制
+    const commitsUrl = `https://api.github.com/repos/${repoConfig.owner}/${repoConfig.repo}/commits?path=${repoConfig.path}&per_page=1`;
+    const commitsResponse = await fetch(commitsUrl, {
+      headers: { 'Authorization': `token ${repoConfig.token}` }
+    });
+    
+    let forceRefresh = true;
+    if (commitsResponse.ok) {
+      const commits = await commitsResponse.json();
+      const lastCommitTime = commits[0]?.commit?.committer?.date;
+      const lastLocalSync = localStorage.getItem('lastSyncTime');
+      
+      forceRefresh = !lastLocalSync || 
+                    (lastCommitTime && new Date(lastCommitTime) > new Date(lastLocalSync)) ||
+                    (Date.now() - parseInt(lastLocalSync)) > 300000;
+    }
+    
+    const url = `https://api.github.com/repos/${repoConfig.owner}/${repoConfig.repo}/contents/${repoConfig.path}?t=${forceRefresh ? Date.now() : 'cache'}`;
+    const response = await fetch(url, {
+      headers: { 'Authorization': `token ${repoConfig.token}` },
+      cache: forceRefresh ? 'no-cache' : 'default'
+    });
+    
+    if (response.ok) {
+      const file = await response.json();
+      const content = JSON.parse(atob(file.content));
+      
+      // 更新小区数据
+      if (content.communities) {
+        communities = content.communities;
+        renderCommunityList();
+      }
+      
+      // 加载文本内容
+      Object.entries(content.text || {}).forEach(([id, html]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+      
+      // 加载图片
+      Object.entries(content.images || {}).forEach(([id, url]) => {
+        const container = document.getElementById(id);
+        if (container) {
+          container.innerHTML = `
+            <img src="${url}?t=${Date.now()}" style="max-width:100%">
+            <button class="image-upload-btn">+</button>
+          `;
+          container.dataset.imageUrl = url;
+        }
+      });
+      
+      localStorage.setItem('lastSyncTime', Date.now().toString());
+    }
+  } catch (error) {
+    console.error('加载失败:', error);
+    // 从本地备份加载
+    const backup = localStorage.getItem('localBackup');
+    if (backup) {
+      const data = JSON.parse(backup);
+      if (data.communities) {
+        communities = data.communities;
+        renderCommunityList();
+      }
+      Object.entries(data.text || {}).forEach(([id, html]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+  }
+}
+
+// 更新同步状态显示
+function updateSyncStatus() {
+  const lastSync = localStorage.getItem('lastSyncTime');
+  const statusEl = document.getElementById('cloudStatusText');
+  const timeEl = document.getElementById('lastSyncTime');
+  
+  if (lastSync) {
+    const syncDate = new Date(parseInt(lastSync));
+    statusEl.textContent = '已同步';
+    timeEl.textContent = syncDate.toLocaleTimeString();
+  } else {
+    statusEl.textContent = '未同步';
+    timeEl.textContent = '';
+  }
+}
+
+// 强制刷新数据
+function forceRefreshData() {
+  localStorage.removeItem('lastSyncTime');
+  loadData();
+  showToast('强制刷新已触发');
+}
+
+// 辅助函数
+function toggleEditMode() {
+  isEditMode = !isEditMode;
+  document.body.classList.toggle('edit-mode');
+  showToast(isEditMode ? '编辑模式已开启' : '编辑模式已关闭');
+}
+
+function showCloudConfigModal() {
+  document.getElementById('cloudConfigModal').style.display = 'flex';
+}
+
+function hideCloudConfigModal() {
+  document.getElementById('cloudConfigModal').style.display = 'none';
+}
+
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position:fixed;bottom:80px;right:20px;
+    background:#28a745;color:white;padding:12px 18px;
+    border-radius:8px;z-index:1000;font-size:14px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+  `;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded', () => {
+  initCommunities();
+  initImageUpload();
+  
+  loadData().then(() => {
+    updateSyncStatus();
+  });
+  
+  setInterval(saveToGitHub, 30000);
+  setInterval(updateSyncStatus, 5000);
+  
+  // 启用编辑功能
+  document.addEventListener('click', (e) => {
+    if (isEditMode && e.target.classList.contains('editable')) {
+      e.target.contentEditable = true;
+      e.target.focus();
+    }
+  });
+  
+  document.addEventListener('blur', (e) => {
+    if (e.target.classList.contains('editable')) {
+      e.target.contentEditable = false;
+      saveToGitHub();
+    }
+  }, true);
+});
+</script>
+</body>
+</html>
